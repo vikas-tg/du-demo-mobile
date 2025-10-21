@@ -1,0 +1,292 @@
+{
+  "type": "Screen",
+  "title": "Billing",
+  "content": {
+    "type": "Box",
+    "modifier": {
+      "padding": 12
+    },
+    "children": [
+      {
+        "type": "Box",
+        "backgroundColor": "#33FFFFFF",
+        "modifier": {
+          "fillMaxWidth": true,
+          "borderWidth": 1,
+          "borderColor": "#FFFFFF",
+          "cornerRadius": 10,
+          "backgroundColor": "#33FFFFFF"
+        },
+        "children": [
+          {
+            "type": "Column",
+            "modifier": {
+              "padding": 12,
+              "backgroundColor": "#00000000"
+            },
+            "children": [
+              {
+                "type": "Row",
+                "arrangement": "spaceBetween",
+                "alignment": "center",
+                "modifier": {
+                  "fillMaxWidth": true
+                },
+                "children": [
+                  {
+                    "type": "Text",
+                    "text": "Analytics",
+                    "fontSize": 18,
+                    "fontWeight": "bold",
+                    "color": "#FFFFFFFF",
+                    "modifier": {
+                      "paddingTop": 16,
+                      "paddingBottom": 16
+                    }
+                  },
+                  {
+                    "type": "Row",
+                    "arrangement": "spacedby",
+                    "spacing": 12,
+                    "children": [
+                      {
+                        "type": "Image",
+                        "url": "https://ecommercemedia.s3.ap-south-1.amazonaws.com/Frame+1000004323.png",
+                        "width": 20,
+                        "height": 20
+                      },
+                      {
+                        "type": "Row",
+                        "alignment": "center",
+                        "arrangement": "center",
+                        "children": [
+                          {
+                            "type": "Image",
+                            "url": "https://ecommercemedia.s3.ap-south-1.amazonaws.com/fi_15092442.png",
+                            "modifier": {
+                              "width": 20,
+                              "height": 20
+                            }
+                          },
+                          {
+                            "type": "Spacer",
+                            "width": 6
+                          },
+                          {
+                            "type": "Text",
+                            "text": "2025",
+                            "fontSize": 12,
+                            "color": "#FFFFFFFF"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "Image",
+                        "url": "https://ecommercemedia.s3.ap-south-1.amazonaws.com/Frame+1000004322.png",
+                        "width": 20,
+                        "height": 20
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "ColumnChart",
+                "modifier": {
+                  "fillMaxWidth": true,
+                  "height": 260,
+                  "paddingStart": 22,
+                  "paddingEnd": 22
+                },
+                "maxValue": 100,
+                "dividerEnabled": false,
+                "indicatorEnabled": false,
+                "labelEnabled": true,
+                "labelColor": "#FFFFFFFF",
+                "labelRotation": 0,
+                "barCornerRadius": 6,
+                "barSpacing": 3,
+                "barThickness": 14,
+                "animation": {
+                  "type": "spring",
+                  "dampingRatio": "mediumBouncy",
+                  "stiffness": "low"
+                },
+                "data": [
+                  {
+                    "label": "J",
+                    "values": [
+                      {
+                        "label": "Jan",
+                        "value": 0,
+                        "colorGradient": [
+                          "#FF4C57CF",
+                          "#FFC850C0",
+                          "#FFFFCC70"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "label": "F",
+                    "values": [
+                      {
+                        "label": "Feb",
+                        "value": 90,
+                        "colorGradient": [
+                          "#FF4C57CF",
+                          "#FFC850C0",
+                          "#FFFFCC70"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "label": "M",
+                    "values": [
+                      {
+                        "label": "Mar",
+                        "value": 0,
+                        "colorGradient": [
+                          "#FF4C57CF",
+                          "#FFC850C0",
+                          "#FFFFCC70"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "label": "A",
+                    "values": [
+                      {
+                        "label": "Apr",
+                        "value": 0,
+                        "colorGradient": [
+                          "#FF4C57CF",
+                          "#FFC850C0",
+                          "#FFFFCC70"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "label": "M",
+                    "values": [
+                      {
+                        "label": "May",
+                        "value": 30,
+                        "colorGradient": [
+                          "#FF4C57CF",
+                          "#FFC850C0",
+                          "#FFFFCC70"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "label": "J",
+                    "values": [
+                      {
+                        "label": "Jun",
+                        "value": 0,
+                        "colorGradient": [
+                          "#FF4C57CF",
+                          "#FFC850C0",
+                          "#FFFFCC70"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "label": "J",
+                    "values": [
+                      {
+                        "label": "July",
+                        "value": 0,
+                        "colorGradient": [
+                          "#FF4C57CF",
+                          "#FFC850C0",
+                          "#FFFFCC70"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "label": "A",
+                    "values": [
+                      {
+                        "label": "Aug",
+                        "value": 0,
+                        "colorGradient": [
+                          "#FF4C57CF",
+                          "#FFC850C0",
+                          "#FFFFCC70"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "label": "S",
+                    "values": [
+                      {
+                        "label": "Sep",
+                        "value": 0,
+                        "colorGradient": [
+                          "#FF4C57CF",
+                          "#FFC850C0",
+                          "#FFFFCC70"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "label": "O",
+                    "values": [
+                      {
+                        "label": "Oct",
+                        "value": 0,
+                        "colorGradient": [
+                          "#FF4C57CF",
+                          "#FFC850C0",
+                          "#FFFFCC70"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "label": "N",
+                    "values": [
+                      {
+                        "label": "Nov",
+                        "value": 0,
+                        "colorGradient": [
+                          "#FF4C57CF",
+                          "#FFC850C0",
+                          "#FFFFCC70"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "label": "D",
+                    "values": [
+                      {
+                        "label": "Dec",
+                        "value": 0,
+                        "colorGradient": [
+                          "#FF4C57CF",
+                          "#FFC850C0",
+                          "#FFFFCC70"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

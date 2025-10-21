@@ -6,7 +6,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,8 +16,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,14 +24,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tgdemo.R
 import com.tgdemo.model.Plan
+import com.tgdemo.ui.AnimatedItem
+import com.tgdemo.ui.theme.blue
+import com.tgdemo.ui.theme.pink
 import com.tgdemo.ui.theme.uxum
+import com.tgdemo.ui.theme.yellow
 
 //@Preview(
 //    showBackground = true,
@@ -54,75 +54,50 @@ fun PlansListUI(planList: ArrayList<Plan>, title: String, modifier: Modifier = M
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = title, color = Color.White, fontFamily = uxum)
+            Text(
+                text = title, fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color.White, fontFamily = uxum,
+                modifier = Modifier.padding(vertical = 16.dp)
+            )
             Image(painter = painterResource(R.drawable.ic_price), contentDescription = "")
         }
-        LazyRow() {
+        LazyRow(horizontalArrangement = Arrangement.Start, modifier = Modifier.fillMaxWidth()) {
             items(planList.size) { index ->
                 Box(modifier = Modifier.padding(end = 10.dp)) {
-                    PlanItem(planList[index])
+                    AnimatedItem(index + 1) {
+                        PlanItem(planList[index])
+                    }
                 }
             }
         }
         Spacer(Modifier.height(10.dp))
-        Button(
-            onClick = {},
-            // Set the content padding to zero, we will handle padding on the Text itself
-            contentPadding = PaddingValues(0.dp),
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = Color.Transparent // Make the button's own background transparent
-            ),
-            modifier = modifier
-                .fillMaxWidth()
-                .padding(end = 12.dp)
-                // The border modifier is the key here!
-                .border(
-                    width = 2.dp,
-                    brush = Brush.linearGradient(
-                        colors = listOf(
-                            Color(0xFF4C57CF),
-                            Color(0xFFC850C0),
-                            Color(0xFFFFCC70)
-                        )
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                )
-                .clip(RoundedCornerShape(12.dp)) // Clip the content to the shape
-        ) {
-            // This is the inner background of the button
-            Text(
-                text = "View More Plans",
-                color = Color.White,
-                modifier = Modifier
-                    .padding(horizontal = 24.dp, vertical = 12.dp)
-            )
-        }
+
     }
 
 }
 
 @Composable
 fun PlanItem(plan: Plan) {
-    Column(
+    AnimatedColumn(
+        delayBetweenItems = 200,
         modifier = Modifier
-            .width(200.dp)
+            .width(300.dp)
             .clip(RoundedCornerShape(8.dp))
             .border(1.dp, Color.White, shape = RoundedCornerShape(8.dp))
-            .background(color = Color.White.copy(alpha = 0.2f))
+            .background(color = Color.White.copy(alpha = 0.2f)),
     ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.height(30.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(30.dp)
+                .background(brush = Brush.linearGradient(colors = listOf(blue, pink, yellow)))
         ) {
-            Image(
-                painter = painterResource(R.drawable.bar),
-                contentDescription = "",
-                contentScale = ContentScale.FillBounds
-            )
             Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.padding(horizontal = 12.dp)
             ) {
                 Text(
                     text = plan.name ?: "SuperNova",
@@ -130,6 +105,7 @@ fun PlanItem(plan: Plan) {
                     fontFamily = uxum,
                     fontWeight = FontWeight.Bold,
                 )
+                Spacer(Modifier.width(12.dp))
                 Image(painter = painterResource(R.drawable.ic_rocket), contentDescription = "")
             }
         }

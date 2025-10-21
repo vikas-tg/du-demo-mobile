@@ -16,14 +16,37 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.google.gson.JsonArray
 import com.google.gson.JsonDeserializationContext
 import com.google.gson.JsonDeserializer
 import com.google.gson.JsonElement
+import com.google.gson.JsonObject
 import com.google.gson.JsonParseException
+import com.tgdemo.model.BarGroup
+import com.tgdemo.model.BarValue
+import com.tgdemo.model.ChartAnimation
 import java.lang.reflect.Type
 
 
 class UIElementDeserializer : JsonDeserializer<UIElement> {
+
+
+    private fun JsonObject.optString(name: String) =
+        this[name]?.takeIf { !it.isJsonNull }?.asString
+
+    private fun JsonObject.optBool(name: String) =
+        this[name]?.takeIf { !it.isJsonNull }?.asBoolean
+
+    private fun JsonObject.optFloat(name: String) =
+        this[name]?.takeIf { !it.isJsonNull }?.asFloat
+
+    private fun JsonObject.optDouble(name: String) =
+        this[name]?.takeIf { !it.isJsonNull }?.asDouble
+
+    private fun JsonObject.optModifier(context: JsonDeserializationContext): ModifierData? =
+        this["modifier"]?.takeIf { it.isJsonObject }
+            ?.let { context.deserialize(it, ModifierData::class.java) }
+
     override fun deserialize(
         json: JsonElement, typeOfT: Type?, context: JsonDeserializationContext,
     ): UIElement {
@@ -70,7 +93,7 @@ class UIElementDeserializer : JsonDeserializer<UIElement> {
                     children = childrenList,
                     elevation = obj["elevation"]?.asFloat ?: 2f,
                     cornerRadius = obj["cornerRadius"]?.asFloat ?: 8f,
-                    padding = obj["padding"]?.asFloat ?: 8f,
+                    padding = obj["padding"]?.asFloat ?: 0f,
                     animation = obj["animation"]?.asBoolean ?: false,
                     animationDelay = obj["animationDelay"]?.asLong ?: 0,
                     modifier = obj["modifier"]?.takeIf { it.isJsonObject }?.let {
@@ -122,6 +145,64 @@ class UIElementDeserializer : JsonDeserializer<UIElement> {
             }
 
 
+            "columnchart" -> {
+                val groupsArray = obj["data"]?.asJsonArray ?: JsonArray()
+                val groups = buildList {
+                    for (g in groupsArray) {
+                        val gObj = g.asJsonObject
+                        val valsArr = gObj["values"]?.asJsonArray ?: JsonArray()
+                        val values = buildList {
+                            for (v in valsArr) {
+                                val vObj = v.asJsonObject
+                                val grad = vObj["colorGradient"]?.asJsonArray?.map { it.asString }
+                                    ?: emptyList()
+                                add(
+                                    BarValue(
+                                        label = vObj.optString("label") ?: "",
+                                        value = vObj.optDouble("value") ?: 0.0,
+                                        colorGradient = if (grad.isNotEmpty()) grad else null,
+                                        solidColor = vObj.optString("color")
+                                            ?: vObj.optString("solidColor")
+                                    )
+                                )
+                            }
+                        }
+                        add(
+                            BarGroup(
+                                label = gObj.optString("label") ?: "",
+                                values = values
+                            )
+                        )
+                    }
+                }
+
+                val animObj = obj["animation"]?.takeIf { it.isJsonObject }?.asJsonObject
+                val animation = animObj?.let {
+                    ChartAnimation(
+                        type = it.optString("type"),
+                        dampingRatio = it.optString("dampingRatio"),
+                        stiffness = it.optString("stiffness")
+                    )
+                }
+
+                UIElement.ColumnChart(
+                    data = groups,
+                    maxValue = obj.optDouble("maxValue"),
+                    barCornerRadius = obj.optFloat("barCornerRadius"),
+                    barSpacing = obj.optFloat("barSpacing"),
+                    barThickness = obj.optFloat("barThickness"),
+                    indicatorEnabled = obj.optBool("indicatorEnabled"),
+                    labelHelperEnabled = obj.optBool("labelHelperEnabled"),
+                    labelEnabled = obj.optBool("labelEnabled"),
+                    labelColor = obj.optString("labelColor"),
+                    labelRotation = obj.optFloat("labelRotation"),
+                    dividerEnabled = obj.optBool("dividerEnabled"),
+                    animation = animation,
+                    modifier = obj.optModifier(context)
+                )
+            }
+
+
             "row".lowercase() -> {
                 val childrenArray = obj["children"]?.asJsonArray
                 val childrenList = mutableListOf<UIElement>()
@@ -130,17 +211,18 @@ class UIElementDeserializer : JsonDeserializer<UIElement> {
                 }
 
                 UIElement.Row(
+                    children = childrenList,
+                    spacing = obj["spacing"]?.asInt,
+                    alignment = obj["alignment"]?.asString,
+                    verticalAlignment = obj["verticalAlignment"]?.asString,
+                    arrangement = obj["arrangement"]?.asString,
+                    horizontalArrangement = obj["horizontalArrangement"]?.asString,
+                    padding = obj["padding"]?.asFloat,
                     modifier = obj["modifier"]?.takeIf { it.isJsonObject }?.let {
                         context.deserialize(it, ModifierData::class.java)
                     },
-                    padding = obj["padding"]?.asFloat,
                     animation = obj["animation"]?.asBoolean ?: false,
                     animationDelay = obj["animationDelay"]?.asLong ?: 0,
-                    alignment = obj["alignment"]?.asString,
-                    arrangement = obj["arrangement"]?.asString,
-                    horizontalArrangement = obj["horizontalArrangement"]?.asString,
-                    verticalAlignment = obj["verticalAlignment"]?.asString,
-                    children = childrenList
                 )
             }
 

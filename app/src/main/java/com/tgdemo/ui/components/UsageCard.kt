@@ -2,55 +2,49 @@ package com.tgdemo.ui.components
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.tgdemo.R
-import com.tgdemo.ui.theme.clashDisplay
-import com.tgdemo.ui.theme.primaryColor
+import com.tgdemo.model.CurrentPlanDetails
+import com.tgdemo.ui.AnimatedItem
 import com.tgdemo.ui.theme.uxum
 
 @Composable
-fun UsageSummaryUI() {
-    _root_ide_package_.com.tgdemo.ui.AnimatedItem(0) {
+fun UsageSummaryUI(currentPlan: CurrentPlanDetails) {
+    AnimatedItem(0) {
         Column(
-            modifier = Modifier
-                .defaultMinSize(minHeight = 300.dp)
-//                .background(Color(0xFFF9F9F9))
-                .padding(16.dp),
+            modifier = Modifier,
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
 
-            _root_ide_package_.com.tgdemo.ui.AnimatedItem(index = 1) {
+            AnimatedItem(index = 1) {
                 Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
                     Text(
                         text = "Plan Usage",
@@ -65,7 +59,7 @@ fun UsageSummaryUI() {
 
             Box(modifier = Modifier.height(20.dp))
 
-            _root_ide_package_.com.tgdemo.ui.AnimatedItem(5) {
+            AnimatedItem(5) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -73,14 +67,18 @@ fun UsageSummaryUI() {
                     // Data Card
 
                     UsageCard(
-                        title = "Data", used = "49 GB", total = "55 GB", Modifier.weight(1f)
+                        title = "Data",
+                        used = "${currentPlan.dataUsed ?: 1} GB",
+                        total = "${currentPlan.currentPlan?.data ?: 1} GB",
+                        Modifier.weight(1f)
                     )
 
-
                     // Voice Card
-
                     UsageCard(
-                        title = "Voice", used = "404 min", total = "499 min", Modifier.weight(1f)
+                        title = "Voice",
+                        used = "${currentPlan.minutesUsed ?: 10} min",
+                        total = "${currentPlan.currentPlan?.minutes ?: 100} min",
+                        Modifier.weight(1f)
                     )
 
                 }
@@ -88,10 +86,10 @@ fun UsageSummaryUI() {
 
             Spacer(modifier = Modifier.height(20.dp))
 
-            _root_ide_package_.com.tgdemo.ui.AnimatedItem(7) {
+            /*AnimatedItem(7) {
                 OutlinedButton(
                     modifier = Modifier.fillMaxWidth(),
-                    onClick = { /* TODO: handle click */ },
+                    onClick = { *//* TODO: handle click *//* },
                     shape = RoundedCornerShape(12.dp),
                     contentPadding = PaddingValues(vertical = 12.dp),
                     border = BorderStroke(1.dp, Color.White),
@@ -99,11 +97,11 @@ fun UsageSummaryUI() {
                         contentColor = Color.White
                     )
                 ) {
-                    _root_ide_package_.com.tgdemo.ui.AnimatedItem(1) {
+                    AnimatedItem(1) {
                         Text("View Extra Charges", fontFamily = clashDisplay, color = Color.White)
                     }
                 }
-            }
+            }*/
 
         }
     }
@@ -111,6 +109,9 @@ fun UsageSummaryUI() {
 
 @Composable
 fun UsageCard(title: String, used: String, total: String, modifier: Modifier) {
+    val gradientBrush = Brush.horizontalGradient(
+        colors = listOf(Color(0xFFFFBDFB), Color(0xFFC850C0))
+    )
     Card(
         modifier = modifier.height(160.dp),
         shape = RoundedCornerShape(10.dp),
@@ -156,17 +157,21 @@ fun UsageCard(title: String, used: String, total: String, modifier: Modifier) {
             Text(
                 text = "Left of $total", color = Color.White, fontSize = 13.sp, fontFamily = uxum,
             )
-            LinearProgressIndicator(
-                gapSize = 0.dp,
-                progress = { if (title == "Data") 0.89f else 0.8096f },
-                drawStopIndicator = {},
-                strokeCap = StrokeCap.Square,
+
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(6.dp),
-                color = primaryColor, // progress color
-                trackColor = MaterialTheme.colorScheme.surfaceVariant // background
-            )
+                    .background(color = Color.White.copy(alpha = 0.24f))
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(
+                            (if (title == "Data") 0.1091f else 0.1904f)
+                        )
+                        .fillMaxHeight()
+                        .background(gradientBrush, shape = CircleShape)
+                )
+            }
         }
     }
 }

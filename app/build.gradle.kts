@@ -73,10 +73,13 @@ dependencies {
     ksp(libs.hilt.android.compiler)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.androidx.material.icons.extended)
+    implementation (libs.compose.charts)
     implementation("androidx.compose.foundation:foundation:1.9.3")
     implementation("androidx.media3:media3-exoplayer:1.8.0")
     implementation("androidx.media3:media3-ui:1.8.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
+
+    implementation(libs.jetpack.loading)
 
 
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.9.0")

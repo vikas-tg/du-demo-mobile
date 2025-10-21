@@ -32,9 +32,11 @@ data class CurrentPlan(
     @SerializedName("isDeleted") var isDeleted: Boolean? = null,
     @SerializedName("status") var status: Boolean? = null,
     @SerializedName("image") var image: String? = null,
-    @SerializedName("data") var data: Int? = null,
+    @SerializedName("data") var data: Double? = null,
     @SerializedName("minutes") var minutes: Int? = null,
     @SerializedName("duration") var duration: Int? = null,
+    @SerializedName("data_used") var dataUsed: Int? = null,
+    @SerializedName("minutes_used") var minutesUsed: Int? = null,
 )
 
 
@@ -52,6 +54,7 @@ data class CurrentPlanDetails(
 data class Results(
 
     @SerializedName("intent") var intent: ArrayList<String> = arrayListOf(),
+    @SerializedName("type") var type: String? = null,
     @SerializedName("plans") var plans: ArrayList<Plan> = arrayListOf(),
     @SerializedName("events") var events: ArrayList<Events> = arrayListOf(),
     @SerializedName("usage") var usage: ArrayList<Usage> = arrayListOf(),

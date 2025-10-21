@@ -57,7 +57,7 @@ fun CurrentPlanUI(currentPlanDetails: CurrentPlanDetails) {
         modifier = Modifier
             .fillMaxWidth()
 //            .background(Color(0xFFF9F9F9))
-            .padding(horizontal = 12.dp, vertical = 16.dp), delayBetweenItems = 200
+            .padding(horizontal = 12.dp, vertical = 4.dp), delayBetweenItems = 200
     ) {
         AnimatedItem(index = 1) {
             Text(

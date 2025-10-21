@@ -1,5 +1,9 @@
 package com.tgdemo.helper
 
+import androidx.compose.ui.unit.Dp
+import com.tgdemo.model.BarGroup
+import com.tgdemo.model.ChartAnimation
+
 
 //import com.tgUI.datamodel.ModifierData
 
@@ -98,6 +102,7 @@ sealed class UIElement {
         val modifier: ModifierData? = null,
         val animation: Boolean = false,
         val animationDelay: Long? = null,
+        val spacing: Int?= null,
     ) : UIElement()
 
     data class Box(
@@ -134,6 +139,28 @@ sealed class UIElement {
         val modifier: ModifierData? = null,
         val backgroundColor: String?,
     ) : UIElement()
+
+    data class ColumnChart(
+        val data: List<BarGroup>,
+        val maxValue: Double? = null,
+        val barCornerRadius: Float? = null,   // dp
+        val barSpacing: Float? = null,        // dp
+        val barThickness: Float? = null,      // dp
+
+        val indicatorEnabled: Boolean? = null,
+        val labelHelperEnabled: Boolean? = null,
+
+        val labelEnabled: Boolean? = null,
+        val labelColor: String? = null,       // hex "#AARRGGBB" or "#RRGGBB"
+        val labelRotation: Float? = null,     // degrees
+
+        val dividerEnabled: Boolean? = null,
+
+        val animation: ChartAnimation? = null,
+
+        val modifier: ModifierData? = null
+    ) : UIElement()
+
 
     // 🔹 List (e.g., RecyclerView equivalent)
     data class ListView(

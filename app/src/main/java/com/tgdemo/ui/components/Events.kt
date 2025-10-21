@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
@@ -56,6 +57,7 @@ import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import com.tgdemo.R
 import com.tgdemo.model.Event
+import com.tgdemo.ui.AnimatedItem
 import com.tgdemo.ui.theme.clashDisplay
 import com.tgdemo.ui.theme.uxum
 import com.tgdemo.viewmodel.EventsViewModel
@@ -104,7 +106,7 @@ fun EventUI(events: List<Event>) {
 
 
     // 2. Create the HorizontalPager
-    _root_ide_package_.com.tgdemo.ui.AnimatedItem(index = 4) {
+    AnimatedItem(index = 4) {
         HorizontalPager(
             state = pagerState,
             flingBehavior = PagerDefaults.flingBehavior(
@@ -168,7 +170,6 @@ fun EventUI(events: List<Event>) {
 }
 
 
-
 @SuppressLint("UnsafeOptInUsageError")
 @Composable
 fun EventCard(event: Event, modifier: Modifier, exoPlayer: ExoPlayer? = null) {
@@ -176,7 +177,12 @@ fun EventCard(event: Event, modifier: Modifier, exoPlayer: ExoPlayer? = null) {
         modifier = modifier
             .fillMaxWidth()
 //            .padding(vertical = 16.dp)
-            .background(Color.Transparent, RoundedCornerShape(16.dp)),
+            .background(Color.Transparent, RoundedCornerShape(
+                topStart = 16.dp,
+                topEnd = 16.dp,
+                bottomStart = 0.dp,
+                bottomEnd = 0.dp
+            )),
 
         //            .shadow(
         //                8.dp,
@@ -196,8 +202,13 @@ fun EventCard(event: Event, modifier: Modifier, exoPlayer: ExoPlayer? = null) {
                     .fillMaxWidth()
                     .shadow(
                         elevation = 20.dp,
-                        shape = RoundedCornerShape(16.dp),
-                        clip = true, // <-- allows shadow to appear outside
+                        shape = RoundedCornerShape(
+                            topStart = 16.dp,
+                            topEnd = 16.dp,
+                            bottomEnd = 16.dp,
+                            bottomStart = 16.dp
+                        ),
+                        clip = true,
                         ambientColor = Color(0xFFFFFFFF),
                         spotColor = Color(0xFFFFFFFF)
                     )
@@ -220,9 +231,14 @@ fun EventCard(event: Event, modifier: Modifier, exoPlayer: ExoPlayer? = null) {
 
                     AndroidView(
                         modifier = Modifier
-                            .height(400.dp)
+                            .height(350.dp)
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp)),
+                            .clip(RoundedCornerShape(
+                                topStart = 16.dp,
+                                topEnd = 16.dp,
+                                bottomStart = 0.dp,
+                                bottomEnd = 0.dp
+                            )),
                         factory = { ctx ->
                             PlayerView(ctx).apply {
                                 this.player = player
@@ -241,7 +257,8 @@ fun EventCard(event: Event, modifier: Modifier, exoPlayer: ExoPlayer? = null) {
                         painter = painterResource(id = event.thumbRes),
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxSize()
+                        modifier = Modifier.fillMaxWidth()
+                            .height(350.dp)
                     )
                 }
             }
@@ -281,6 +298,8 @@ fun EventCard(event: Event, modifier: Modifier, exoPlayer: ExoPlayer? = null) {
                         Text(
                             text = "Pay only 50% to reserve your tickets",
                             color = Color.White,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             fontSize = 12.sp,
                             fontFamily = uxum,
                             fontWeight = FontWeight.Normal
@@ -328,7 +347,7 @@ fun EventCard(event: Event, modifier: Modifier, exoPlayer: ExoPlayer? = null) {
                             }
                         }
                         Column(modifier = Modifier.weight(0.1f)) {
-                            IconButton(onClick = { /* TODO: Handle bookmark action */ }) {
+                            IconButton(onClick = { }) {
                                 Image(
                                     painter = painterResource(R.drawable.bookmark),
                                     contentDescription = "Bookmark",

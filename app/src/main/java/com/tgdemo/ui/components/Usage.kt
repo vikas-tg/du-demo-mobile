@@ -1,9 +1,9 @@
 package com.tgdemo.ui.components
 
 import android.icu.text.DecimalFormat
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,37 +32,48 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.tgdemo.model.CurrentPlanDetails
 import com.tgdemo.model.Usage
 import com.tgdemo.ui.AnimatedItem
 import com.tgdemo.ui.theme.uxum
 
 @Composable
-fun UsageCard(usageList: List<Usage>, modifier: Modifier = Modifier) {
+fun UsageCard(
+    usageList: List<Usage>,
+    currentPlan: CurrentPlanDetails?,
+    modifier: Modifier = Modifier,
+) {
     AnimatedColumn(delayBetweenItems = 200, modifier = modifier.padding(horizontal = 12.dp)) {
-        Text(
-            "Usage Limit",
-            fontSize = 18.sp,
-            fontFamily = uxum,
-            fontWeight = FontWeight.Bold,
-            color = Color.White,
-            modifier = Modifier.padding(vertical = 16.dp)
-        )
-        Card(
-            modifier = modifier
-                .fillMaxWidth()
-                .heightIn(max = 350.dp),
-            border = BorderStroke(1.dp, Color.White),
-            shape = RoundedCornerShape(10.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = Color.White.copy(alpha = 0.2f)
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-        ) {
-            LazyColumn(userScrollEnabled = false, modifier = Modifier.fillMaxWidth()) {
-                items(usageList.size) { index ->
+        if (currentPlan != null)
+            UsageSummaryUI(currentPlan)
+        AnimatedItem(index = 10) {
+            Text(
+                "Usage Details",
+                fontSize = 18.sp,
+                fontFamily = uxum,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                modifier = Modifier.padding(vertical = 16.dp)
+            )
+        }
+        AnimatedItem(index = 10) {
+            Card(
+                modifier = modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 350.dp),
+                border = BorderStroke(1.dp, Color.White),
+                shape = RoundedCornerShape(10.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = Color.White.copy(alpha = 0.2f)
+                ),
+                elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
+            ) {
+                LazyColumn(userScrollEnabled = false, modifier = Modifier.fillMaxWidth()) {
+                    items(usageList.size) { index ->
 
-                    AnimatedItem(index ) {
-                        UsageCard(usageList[index])
+                        AnimatedItem(index) {
+                            UsageCard(usageList[index], currentPlan?.currentPlan?.data ?: 30.0)
+                        }
                     }
                 }
             }
@@ -75,7 +86,12 @@ fun UsageCard(usageList: List<Usage>, modifier: Modifier = Modifier) {
 @Composable
 fun UsageCard(
     usage: Usage,
+    total: Double,
 ) {
+
+    val progress = ((usage.used ?: 0.0) / total) * 10
+
+    Log.e("TAG", "UsageCard:  ${progress}")
 
     val gradientBrush = Brush.horizontalGradient(
         colors = listOf(Color(0xFF4C57CF), Color(0xFFC850C0), Color(0xFFFFCC70))
@@ -124,7 +140,7 @@ fun UsageCard(
                                     DecimalFormat(
                                         "#.0",
                                     ).format(
-                                        (usage.used ?: 5.0) / 10
+                                        (usage.used ?: 5.0)
                                     )
                                 } GB Available",
                                 color = Color.White,
@@ -134,7 +150,7 @@ fun UsageCard(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = " / ${10} GB",
+                                text = " / ${total} GB",
                                 color = Color.White,
                                 fontFamily = uxum,
                                 fontSize = 11.sp,
@@ -143,26 +159,7 @@ fun UsageCard(
                         }
                         Spacer(modifier = Modifier.height(10.dp))
 
-                        // 🟣 Progress Bar
 
-                    }
-                    Box(
-                        modifier = Modifier
-                            .weight(2f)
-                            .fillMaxWidth()
-                            .border(
-                                width = 1.dp,
-                                color = Color.White.copy(alpha = 0.1f),
-                                shape = RoundedCornerShape(4.dp)
-                            ), contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            "Details",
-                            modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),
-                            color = Color.White,
-                            fontSize = 10.sp,
-                            fontFamily = uxum,
-                        )
                     }
                 }
                 Spacer(modifier = Modifier.height(10.dp))
@@ -178,7 +175,7 @@ fun UsageCard(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth(
-                                (((usage.used) ?: 0.2) / 100.0).toFloat()
+                                (progress / 10).toFloat()
                             ) // Control width by progress
                             .fillMaxHeight()
                             .background(gradientBrush, shape = CircleShape)

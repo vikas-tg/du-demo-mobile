@@ -13,17 +13,20 @@ import com.tgdemo.helper.UIElementDeserializer
 import com.tgdemo.helper.logLongString
 import com.tgdemo.model.CurrentPlanDetails
 import com.tgdemo.model.IgnoreFailureTypeAdapterFactory
-import com.tgdemo.model.Plan
 import com.tgdemo.model.Usage
 import com.tgdemo.repository.ApiRepository
 import com.tgdemo.ui.components.CurrentPlanUI
 import com.tgdemo.ui.components.EventScreenUI
-import com.tgdemo.ui.components.NotMatched
 import com.tgdemo.ui.components.PlansListUI
+import com.tgdemo.ui.components.ReplyMessageUI
 import com.tgdemo.ui.components.UsageCard
+import com.tgdemo.ui.components.UserMessageUI
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.io.IOException
@@ -45,6 +48,9 @@ class DynamicUIViewModel @Inject constructor(
     private val _isLoading = MutableStateFlow<Boolean>(false)
     val isLoading = _isLoading.asStateFlow()
 
+
+    private val _scrollToBottomEvent = MutableSharedFlow<Unit>()
+    val scrollToBottomEvent: SharedFlow<Unit> = _scrollToBottomEvent
 
     private val _html = MutableStateFlow<String>("")
     val html = _html.asStateFlow()
@@ -86,24 +92,26 @@ class DynamicUIViewModel @Inject constructor(
         }
     }
 
-    fun getGeneratedUI() {
+    fun getGeneratedUI(type: String, intent: String) {
         _isLoading.value = true
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val hashmap = HashMap<String, Any>()
-                hashmap["session_id"] = sessionId
-                hashmap["query"] = prompt
-//                val res = apiRepository.generateUI(hashmap)
+                hashmap["type"] = type
+                hashmap["intent"] = intent
+                _isLoading.value = true
+                val res = apiRepository.generateUI(hashmap)
                 _isLoading.value = false
 //                if (res.isSuccessful) {
 //                    val jsonResponse = res.body()?.string()
 
-                val jsonResponse = loadJsonFromRaw()
+//                val jsonResponse = loadJsonFromRaw()
 
-                if (jsonResponse != null) {
+
+                if (res.isSuccessful && res.body() != null) {
 //                        val jsonObject = JSONObject(jsonResponse)
 //                        val uiJson = jsonObject.getJSONObject("ui").toString()
-
+                    val jsonResponse = res.body()?.string() ?: "{}" //todo
 //                    Log.e("TAG", "loadDynamicUI:res  ${uiJson}\n\nUI:: ")
                     val uiStructure = gson.fromJson(jsonResponse, UIElement::class.java)
 
@@ -134,27 +142,39 @@ class DynamicUIViewModel @Inject constructor(
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 _isLoading.value = true
+
+                composableList.value = composableList.value + {
+                    UserMessageUI(prompt)
+                }
+                _scrollToBottomEvent.emit(Unit)
                 val res = apiRepository.getUserIntentAndData(prompt)
                 if (res.isSuccessful) {
 
-                    if (res.body()?.results?.intent?.contains("not_matched") == true) {
-                        composableList.value = composableList.value - {
-                            EventScreenUI()
-                        }
+                    if (res.body()?.results?.plans.isNullOrEmpty() && res.body()?.results?.events.isNullOrEmpty()
+                        && res.body()?.results?.usage.isNullOrEmpty() && res.body()?.results?.currentPlan?.Id.isNullOrEmpty()
+                        && res.body()?.results?.recommendedPlans.isNullOrEmpty() && res.body()?.results?.sports.isNullOrEmpty()
+                        && res.body()?.results?.vips.isNullOrEmpty() && res.body()?.results?.secrets.isNullOrEmpty()
+                    ) {
                         composableList.value = composableList.value + {
-                            NotMatched()
+                            ReplyMessageUI(
+                                res.body()?.results?.intent?.firstOrNull()
+                                    ?: "I didn't quite get that. Are you asking about events, usage, plans, your current plan, recommended plans, or top hot spots? Please clarify."
+                            )
                         }
-                        index = composableList.value.size - 1
                     }
 
                     if (res.body()?.results?.currentPlan?.Id != null) {
                         composableList.value = composableList.value + {
-                            CurrentPlanUI(currentPlanDetails.value!!)
+//                            CurrentPlanUI(currentPlanDetails.value!!)
+                            CurrentPlanUI(res.body()?.results?.currentPlan!!)
                         }
                     }
                     if (res.body()?.results?.usage?.isNotEmpty() == true) {
                         composableList.value = composableList.value + {
-                            UsageCard(usageList = res.body()?.results?.usage ?: emptyList<Usage>())
+                            UsageCard(
+                                usageList = res.body()?.results?.usage ?: emptyList<Usage>(),
+                                currentPlan = res.body()?.results?.currentPlan
+                            )
                         }
                     }
                     if (res.body()?.results?.plans?.isNotEmpty() == true) {
@@ -175,24 +195,20 @@ class DynamicUIViewModel @Inject constructor(
                             EventScreenUI()
                         }
                     }
-                    if (res.body()?.results?.sports?.isNotEmpty() == true) {
-                        getGeneratedUI()
-//                        composableList.value = composableList.value + {
-//                            HotNearBy(res.body()?.results?.topSpots ?: arrayListOf())
-//                        }
-//                        composableList.value = composableList.value + {
-//                            SpecialSpot(
-//                                res.body()?.results?.vips ?: arrayListOf(),
-//                                res.body()?.results?.secrets ?: arrayListOf()
-//                            )
-//                        }
-//                        composableList.value = composableList.value + {
-//                            ZoomInWrapper(delayMillis = 2000) {
-//                                SportEvents(res.body()?.results?.sports ?: arrayListOf())
-//                            }
-//                        }
+                    if (res.body()?.results?.type == "Sports Events" || res.body()?.results?.type == "Top Hots" || res.body()?.results?.type == "Secret" || res.body()?.results?.type == "Special Spots") {
+                        getGeneratedUI(
+                            type = res.body()?.results?.type ?: "",
+                            intent = res.body()?.results?.intent?.firstOrNull() ?: ""
+                        )
                     }
-
+                    viewModelScope.launch {
+                        delay(100)
+                        _scrollToBottomEvent.emit(Unit)
+                        delay(100)
+                        _scrollToBottomEvent.emit(Unit)
+                        delay(150)
+                        _scrollToBottomEvent.emit(Unit)
+                    }
                 }
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -205,7 +221,7 @@ class DynamicUIViewModel @Inject constructor(
 
     fun loadJsonFromRaw(): String? {
         try {
-            val inputStream = applicationContext.resources.openRawResource(R.raw.layout)
+            val inputStream = applicationContext.resources.openRawResource(R.raw.billing)
             val reader = InputStreamReader(inputStream, Charsets.UTF_8)
             val json = reader.readText()
             reader.close()

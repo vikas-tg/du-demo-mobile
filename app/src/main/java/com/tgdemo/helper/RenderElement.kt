@@ -1,7 +1,8 @@
 package com.tgdemo.helper
 
 import android.annotation.SuppressLint
-import android.util.Log
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -20,7 +21,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -49,8 +49,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -61,6 +63,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.tgdemo.ui.AnimatedItem
+import com.tgdemo.ui.theme.uxum
+import ir.ehsannarmani.compose_charts.ColumnChart
+import ir.ehsannarmani.compose_charts.models.BarProperties
+import ir.ehsannarmani.compose_charts.models.Bars
+import ir.ehsannarmani.compose_charts.models.DividerProperties
+import ir.ehsannarmani.compose_charts.models.HorizontalIndicatorProperties
+import ir.ehsannarmani.compose_charts.models.LabelHelperProperties
+import ir.ehsannarmani.compose_charts.models.LabelProperties
 import java.util.Locale
 
 
@@ -78,8 +88,8 @@ fun RenderElement(
     columnScope: ColumnScope? = null,
     rowScope: RowScope? = null,
 ) {
-    val scrollState = rememberScrollState() // Remember the scroll state
-    Log.e("TAG", "RenderElement: ${element} ")
+//    val scrollState = rememberScrollState() // Remember the scroll state
+//    Log.e("TAG", "RenderElement: ${element} ")
     when (element) {
         is UIElement.Text -> {
             Text(
@@ -276,6 +286,7 @@ fun RenderElement(
             )) {
                 "spacebetween" -> Arrangement.SpaceBetween
                 "spacearound" -> Arrangement.SpaceAround
+                "spacedby" -> Arrangement.spacedBy((element.spacing ?: 0).dp)
                 "center" -> Arrangement.Center
                 else -> Arrangement.Start
             }
@@ -326,7 +337,7 @@ fun RenderElement(
                 ?: (rowScope?.toModifier(element.modifier) ?: element.modifier.toModifier())
 
             if (element.animation) {
-                ZoomInWrapper(delayMillis = element.animationDelay?:0) {
+                ZoomInWrapper(delayMillis = element.animationDelay ?: 0) {
                     Column(
                         modifier = modifier,
                         horizontalAlignment = hAlign,
@@ -415,7 +426,7 @@ fun RenderElement(
             AnimatedItem(index = 1) {
                 Card(
                     modifier = element.modifier?.toModifier() ?: Modifier,
-                    elevation = CardDefaults.cardElevation(element.elevation?.dp ?: 2.dp),
+                    elevation = CardDefaults.cardElevation(element.elevation?.dp ?: 0.dp),
                     shape = RoundedCornerShape((element.cornerRadius ?: 8f).dp),
                     border = borderStroke,
                     colors = CardDefaults.cardColors(containerColor = containerColor)
@@ -575,6 +586,71 @@ fun RenderElement(
             }
         }
 
+        is UIElement.ColumnChart -> {
+            // Convert UI model → chart library model
+            val bars: List<Bars> = remember(element.data) {
+                element.data.map { group ->
+                    Bars(
+                        label = group.label,
+                        values = group.values.map { v ->
+                            Bars.Data(
+                                label = v.label,
+                                value = v.value,
+                                color = Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color(0xFF4C57CF),
+                                        Color(0xFFC850C0),
+                                        Color(0xFFFFCC70)
+                                    )
+                                )
+                            )
+                        }
+                    )
+                }
+            }
+            val barProps = BarProperties(
+                cornerRadius = Bars.Data.Radius.Rectangle(
+                    topRight = (element.barCornerRadius ?: 0f).dp,
+                    topLeft = (element.barCornerRadius ?: 0f).dp
+                ),
+                spacing = (element.barSpacing ?: 0f).dp,
+                thickness = (element.barThickness ?: 0f).dp
+            )
+
+            val animSpec = remember(element.animation) {
+                if (element.animation?.type?.equals("spring", ignoreCase = true) == true) {
+                    spring<Float>(
+                        dampingRatio = mapDampingRatio(element.animation.dampingRatio),
+                        stiffness = mapStiffness(element.animation.stiffness)
+                    )
+                } else {
+                    spring<Float>(
+                        dampingRatio = Spring.DampingRatioNoBouncy,
+                        stiffness = Spring.StiffnessLow
+                    )
+                }
+            }
+
+            ColumnChart(
+                indicatorProperties = HorizontalIndicatorProperties(enabled = false),
+                labelHelperProperties = LabelHelperProperties(enabled = false),
+                labelProperties = LabelProperties(
+                    enabled = true,
+                    textStyle = TextStyle(color = Color.White, fontFamily = uxum),
+                    rotation = LabelProperties.Rotation(degree = 0f)
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(260.dp)
+                    .padding(horizontal = 22.dp),
+                dividerProperties = DividerProperties(enabled = false),
+                maxValue = element.maxValue ?: 100.0,
+                data = bars,
+                barProperties = barProps,
+                animationSpec = animSpec
+            )
+        }
+
 
         is UIElement.Screen -> {
 
@@ -589,7 +665,31 @@ fun RenderElement(
 //                    RenderElement(element.content, onAction, inputValues)
             }
         }
-
     }
+
+}
+
+
+@Composable
+private fun verticalGradientOrSolid(): Brush {
+    return Brush.verticalGradient(
+        colors = listOf(Color(0xFF4C57CF), Color(0xFFC850C0), Color(0xFFFFCC70))
+    )
+}
+
+private fun mapDampingRatio(name: String?): Float = when (name?.lowercase(Locale.ROOT)) {
+    "nobouncy" -> Spring.DampingRatioNoBouncy
+    "lowbouncy" -> Spring.DampingRatioLowBouncy
+    "mediumbouncy" -> Spring.DampingRatioMediumBouncy
+    "highbouncy" -> Spring.DampingRatioHighBouncy
+    else -> Spring.DampingRatioNoBouncy
+}
+
+private fun mapStiffness(name: String?): Float = when (name?.lowercase(Locale.ROOT)) {
+    "verylow" -> Spring.StiffnessVeryLow
+    "low" -> Spring.StiffnessLow
+    "medium" -> Spring.StiffnessMedium
+    "high" -> Spring.StiffnessHigh
+    else -> Spring.StiffnessLow
 }
 
