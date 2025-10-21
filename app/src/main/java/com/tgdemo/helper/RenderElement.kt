@@ -644,7 +644,7 @@ fun RenderElement(
                     .height(260.dp)
                     .padding(horizontal = 22.dp),
                 dividerProperties = DividerProperties(enabled = false),
-                maxValue = element.maxValue ?: 100.0,
+                maxValue = element.maxValue ?: 700.0,
                 data = bars,
                 barProperties = barProps,
                 animationSpec = animSpec

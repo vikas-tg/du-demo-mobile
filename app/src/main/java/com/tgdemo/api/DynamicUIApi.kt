@@ -28,4 +28,8 @@ interface DynamicUIApi {
     @GET(ApiRoutes.analyzeIntent)
     suspend fun analyzeIntent(@Query("message") message: String): Response<UserIntentAndData>
 
+    @Headers("Content-Type: application/json")
+    @POST(ApiRoutes.query)
+    suspend fun queryIntent(@Body body: HashMap<String, Any>): Response<UserIntentAndData>
+
 }

@@ -99,6 +99,7 @@ class DynamicUIViewModel @Inject constructor(
                 val hashmap = HashMap<String, Any>()
                 hashmap["type"] = type
                 hashmap["intent"] = intent
+                hashmap["message"] = prompt
                 _isLoading.value = true
                 val res = apiRepository.generateUI(hashmap)
                 _isLoading.value = false
@@ -111,7 +112,7 @@ class DynamicUIViewModel @Inject constructor(
                 if (res.isSuccessful && res.body() != null) {
 //                        val jsonObject = JSONObject(jsonResponse)
 //                        val uiJson = jsonObject.getJSONObject("ui").toString()
-                    val jsonResponse = res.body()?.string() ?: "{}" //todo
+                    val jsonResponse = res.body()?.string() ?: "{}"
 //                    Log.e("TAG", "loadDynamicUI:res  ${uiJson}\n\nUI:: ")
                     val uiStructure = gson.fromJson(jsonResponse, UIElement::class.java)
 
@@ -147,17 +148,17 @@ class DynamicUIViewModel @Inject constructor(
                     UserMessageUI(prompt)
                 }
                 _scrollToBottomEvent.emit(Unit)
-                val res = apiRepository.getUserIntentAndData(prompt)
+                val hashMap = HashMap<String, Any>()
+                hashMap["message"] = prompt
+                val res = apiRepository.queryIntent(hashMap)
                 if (res.isSuccessful) {
-
-                    if (res.body()?.results?.plans.isNullOrEmpty() && res.body()?.results?.events.isNullOrEmpty()
-                        && res.body()?.results?.usage.isNullOrEmpty() && res.body()?.results?.currentPlan?.Id.isNullOrEmpty()
-                        && res.body()?.results?.recommendedPlans.isNullOrEmpty() && res.body()?.results?.sports.isNullOrEmpty()
-                        && res.body()?.results?.vips.isNullOrEmpty() && res.body()?.results?.secrets.isNullOrEmpty()
+                    if (res.body()?.results?.plans.isNullOrEmpty() && res.body()?.results?.events.isNullOrEmpty() && res.body()?.results?.usage.isNullOrEmpty() && res.body()?.results?.currentPlan?.Id.isNullOrEmpty() && res.body()?.results?.recommendedPlans.isNullOrEmpty() && res.body()?.results?.sports.isNullOrEmpty() && res.body()?.results?.vips.isNullOrEmpty() && res.body()?.results?.secrets.isNullOrEmpty() && res.body()?.results?.secrets.isNullOrEmpty() && res?.body()?.results?.intent?.contains(
+                            "billing"
+                        ) == false
                     ) {
                         composableList.value = composableList.value + {
                             ReplyMessageUI(
-                                res.body()?.results?.intent?.firstOrNull()
+                                res.body()?.message
                                     ?: "I didn't quite get that. Are you asking about events, usage, plans, your current plan, recommended plans, or top hot spots? Please clarify."
                             )
                         }
@@ -185,17 +186,16 @@ class DynamicUIViewModel @Inject constructor(
                     if (res.body()?.results?.recommendedPlans?.isNotEmpty() == true) {
                         composableList.value = composableList.value + {
                             PlansListUI(
-                                res.body()?.results?.recommendedPlans!!,
-                                title = "Recommended Plans"
+                                res.body()?.results?.recommendedPlans!!, title = "Recommended Plans"
                             )
                         }
                     }
                     if (res.body()?.results?.events?.isNotEmpty() == true) {
                         composableList.value = composableList.value + {
-                            EventScreenUI()
+                            EventScreenUI(res.body()?.results?.events ?: arrayListOf())
                         }
                     }
-                    if (res.body()?.results?.type == "Sports Events" || res.body()?.results?.type == "Top Hots" || res.body()?.results?.type == "Secret" || res.body()?.results?.type == "Special Spots") {
+                    if (res.body()?.results?.type == "Sports Events" || res.body()?.results?.type == "Top Hots" || res.body()?.results?.type == "Secret" || res.body()?.results?.type == "Special Spots" || res.body()?.results?.type == "Billing") {
                         getGeneratedUI(
                             type = res.body()?.results?.type ?: "",
                             intent = res.body()?.results?.intent?.firstOrNull() ?: ""

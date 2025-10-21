@@ -91,6 +91,11 @@
                 ]
               },
               {
+                "type": "Text",
+                "text": "You have AED 0 of unbilled charges since your last bill cycle.",
+                "color": "#FFFFFFFF"
+              },
+              {
                 "type": "ColumnChart",
                 "modifier": {
                   "fillMaxWidth": true,
@@ -98,7 +103,7 @@
                   "paddingStart": 22,
                   "paddingEnd": 22
                 },
-                "maxValue": 100,
+                "maxValue": 700,
                 "dividerEnabled": false,
                 "indicatorEnabled": false,
                 "labelEnabled": true,
@@ -277,6 +282,76 @@
                           "#FF4C57CF",
                           "#FFC850C0",
                           "#FFFFCC70"
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "type": "Row",
+                "arrangement": "spacedBy",
+                "spacing": 8,
+                "modifier": {
+                  "paddingTop": 20
+                },
+                "children": [
+                  {
+                    "type": "Box",
+                    "padding": 12,
+                    "modifier": {
+                      "weight": 0.5,
+                      "borderColor": "#FFFFFFFF",
+                      "borderWidth": 1,
+                      "cornerRadius": 8,
+                      "backgroundColor": "#33FFFFFF"
+                    },
+                    "children": [
+                      {
+                        "type": "Column",
+                        "children": [
+                          {
+                            "type": "Text",
+                            "text": "Total Spending",
+                            "fontSize": 12,
+                            "color": "#FFFFFFFF"
+                          },
+                          {
+                            "type": "Text",
+                            "text": "AED 2,300.25",
+                            "fontWeight": "bold",
+                            "color": "#FFFFFFFF"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "type": "Box",
+                    "padding": 12,
+                    "modifier": {
+                      "weight": 0.5,
+                      "borderColor": "#FFFFFFFF",
+                      "borderWidth": 1,
+                      "cornerRadius": 8,
+                      "backgroundColor": "#33FFFFFF"
+                    },
+                    "children": [
+                      {
+                        "type": "Column",
+                        "children": [
+                          {
+                            "type": "Text",
+                            "text": "Avg per month this year",
+                            "fontSize": 12,
+                            "color": "#FFFFFFFF"
+                          },
+                          {
+                            "type": "Text",
+                            "text": "AED 525.05",
+                            "fontWeight": "bold",
+                            "color": "#FFFFFFFF"
+                          }
                         ]
                       }
                     ]

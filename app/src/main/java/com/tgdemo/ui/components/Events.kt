@@ -49,44 +49,44 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
 import androidx.compose.ui.viewinterop.AndroidView
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.core.net.toUri
 import androidx.media3.common.MediaItem
-import androidx.media3.datasource.RawResourceDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import coil.compose.AsyncImage
 import com.tgdemo.R
-import com.tgdemo.model.Event
+import com.tgdemo.model.Events
 import com.tgdemo.ui.AnimatedItem
 import com.tgdemo.ui.theme.clashDisplay
 import com.tgdemo.ui.theme.uxum
-import com.tgdemo.viewmodel.EventsViewModel
 import kotlin.math.absoluteValue
 
 @Composable
-fun EventScreenUI(viewModel: EventsViewModel = hiltViewModel()) {
+fun EventScreenUI(events: ArrayList<Events>) {
     Column(
         horizontalAlignment = Alignment.Start,
         modifier = Modifier.fillMaxWidth()
     ) {
-        _root_ide_package_.com.tgdemo.ui.AnimatedItem(index = 1) {
-            Text(
-                text = "Event Near by",
-                color = Color.White,
-                fontFamily = uxum,
-                fontWeight = FontWeight.Bold,
-                fontSize = 18.sp,
-                letterSpacing = 0.8.sp,
-                modifier = Modifier.padding(16.dp)
-            )
-        }
-        EventUI(viewModel.events)
+        if (events.isNotEmpty())
+            AnimatedItem(index = 1) {
+                Text(
+                    text = "Event Near by",
+                    color = Color.White,
+                    fontFamily = uxum,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    letterSpacing = 0.8.sp,
+                    modifier = Modifier.padding(16.dp)
+                )
+            }
+        EventUI(events)
     }
 }
 
 
 @Composable
-fun EventUI(events: List<Event>) {
+fun EventUI(events: List<Events>) {
 
     val context = LocalContext.current
     val exoPlayer = remember {
@@ -155,14 +155,16 @@ fun EventUI(events: List<Event>) {
                 contentAlignment = Alignment.TopStart
             ) {
                 EventCard(
-                    event = events[page], Modifier.graphicsLayer {
+                    event = events[page],
+                    Modifier.graphicsLayer {
                         scaleX = scale
                         scaleY = scale
                         this.rotationY = -2f // Tilt the card on the Y-axis
                         this.rotationX = 1f  // Tilt the card on the X-axis
                         // Add a perspective effect
                         cameraDistance = 12f * ld
-                    }, exoPlayer = if (isCurrentPage) exoPlayer else null
+                    },
+                    exoPlayer = if (isCurrentPage && events[page].image?.endsWith("mp4") == true) exoPlayer else null
                 )
             }
         }
@@ -172,17 +174,19 @@ fun EventUI(events: List<Event>) {
 
 @SuppressLint("UnsafeOptInUsageError")
 @Composable
-fun EventCard(event: Event, modifier: Modifier, exoPlayer: ExoPlayer? = null) {
+fun EventCard(event: Events, modifier: Modifier, exoPlayer: ExoPlayer? = null) {
     Card(
         modifier = modifier
             .fillMaxWidth()
 //            .padding(vertical = 16.dp)
-            .background(Color.Transparent, RoundedCornerShape(
-                topStart = 16.dp,
-                topEnd = 16.dp,
-                bottomStart = 0.dp,
-                bottomEnd = 0.dp
-            )),
+            .background(
+                Color.Transparent, RoundedCornerShape(
+                    topStart = 16.dp,
+                    topEnd = 16.dp,
+                    bottomStart = 0.dp,
+                    bottomEnd = 0.dp
+                )
+            ),
 
         //            .shadow(
         //                8.dp,
@@ -216,13 +220,13 @@ fun EventCard(event: Event, modifier: Modifier, exoPlayer: ExoPlayer? = null) {
                 if (exoPlayer != null) {
                     val player = exoPlayer
                     val context = LocalContext.current
-                    val mediaItem = remember(event.videoRes) {
+                    val mediaItem = remember(event.image) {
                         MediaItem.fromUri(
-                            RawResourceDataSource.buildRawResourceUri(event.videoRes)
+                            event.image!!.toUri()
                         )
                     }
 
-                    LaunchedEffect(event.videoRes) {
+                    LaunchedEffect(event.image) {
                         player.setMediaItem(mediaItem)
                         player.prepare()
                         player.repeatMode = ExoPlayer.REPEAT_MODE_ALL
@@ -233,12 +237,14 @@ fun EventCard(event: Event, modifier: Modifier, exoPlayer: ExoPlayer? = null) {
                         modifier = Modifier
                             .height(350.dp)
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(
-                                topStart = 16.dp,
-                                topEnd = 16.dp,
-                                bottomStart = 0.dp,
-                                bottomEnd = 0.dp
-                            )),
+                            .clip(
+                                RoundedCornerShape(
+                                    topStart = 16.dp,
+                                    topEnd = 16.dp,
+                                    bottomStart = 0.dp,
+                                    bottomEnd = 0.dp
+                                )
+                            ),
                         factory = { ctx ->
                             PlayerView(ctx).apply {
                                 this.player = player
@@ -253,11 +259,12 @@ fun EventCard(event: Event, modifier: Modifier, exoPlayer: ExoPlayer? = null) {
                         },
                     )
                 } else {
-                    Image(
-                        painter = painterResource(id = event.thumbRes),
+                    AsyncImage(
+                        model = event.image,
                         contentDescription = null,
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
                             .height(350.dp)
                     )
                 }
@@ -314,7 +321,7 @@ fun EventCard(event: Event, modifier: Modifier, exoPlayer: ExoPlayer? = null) {
                     Row() {
                         Column(modifier = Modifier.weight(0.9f)) {
                             Text(
-                                text = event.date,
+                                text = event.dateString ?: "Thu 06 Nov - Sun 09 Nov",
                                 color = Color.White,
                                 fontFamily = clashDisplay,
                                 fontWeight = FontWeight.Normal,
@@ -330,7 +337,7 @@ fun EventCard(event: Event, modifier: Modifier, exoPlayer: ExoPlayer? = null) {
                             ) {
                                 Column {
                                     Text(
-                                        text = event.title,
+                                        text = event.title ?: "G.O.A.T India Tour - 2025",
                                         color = Color.White,
                                         fontSize = 18.sp,
                                         fontFamily = clashDisplay,

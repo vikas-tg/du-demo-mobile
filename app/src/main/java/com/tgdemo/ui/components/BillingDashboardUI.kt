@@ -3,7 +3,10 @@ package com.tgdemo.ui.components
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -93,6 +97,12 @@ fun BillingDashboardUI(modifier: Modifier = Modifier) {
                     )
                 }
             }
+
+            Text(
+                "You have AED 0 of unbilled charges since your last bill cycle.",
+                fontFamily = uxum,
+                color = Color.White
+            )
 
             ColumnChart(
                 indicatorProperties = HorizontalIndicatorProperties(enabled = false),
@@ -219,6 +229,67 @@ fun BillingDashboardUI(modifier: Modifier = Modifier) {
                     dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow
                 ),
             )
+
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(top = 20.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(0.5f)
+                        .border(
+                            color = Color(0xFFffffff),
+                            width = 1.dp,
+                            shape = RoundedCornerShape(8.dp)
+                        )
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(color = Color(0x33FFFFFF))
+                        .padding(12.dp)
+                ) {
+                    Column {
+                        Text(
+                            "Total Spending",
+                            fontFamily = uxum,
+                            fontSize = 12.sp,
+                            color = Color.White
+                        )
+                        Text(
+                            "AED 2,300.25",
+                            fontFamily = uxum,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+                Box(
+                    modifier = Modifier
+                        .weight(0.5f)
+                        .border(
+                            color = Color(0xFFffffff),
+                            width = 1.dp,
+                            shape = RoundedCornerShape(8.dp)
+                        )
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(color = Color(0x33FFFFFF))
+                        .padding(12.dp)
+                ) {
+                    Column {
+                        Text(
+                            "Avg per month this year",
+                            fontFamily = uxum,
+                            maxLines = 1,
+                            fontSize = 12.sp,
+                            color = Color.White
+                        )
+                        Text(
+                            "AED 525.05",
+                            fontFamily = uxum,
+                            color = Color.White,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
         }
     }
 }

@@ -21,5 +21,8 @@ class ApiRepository @Inject constructor(
     suspend fun generateUI(body: HashMap<String, Any>): Response<ResponseBody> {
         return apiService.generateUI(body)
     }
+    suspend fun queryIntent(body: HashMap<String, Any>): Response<UserIntentAndData>{
+        return apiService.getUserIntentQuery(body)
+    }
 
 }

@@ -22,8 +22,8 @@ android {
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-//        buildConfigField("String", "BASE_URL", "\"http://51.38.38.66:7070\"")
-        buildConfigField("String", "BASE_URL", "\"http://ec2-52-66-186-107.ap-south-1.compute.amazonaws.com:7000\"")
+        buildConfigField("String", "BASE_URL", "\"http://51.38.38.66:7071\"")
+//        buildConfigField("String", "BASE_URL", "\"http://ec2-52-66-186-107.ap-south-1.compute.amazonaws.com:7000\"")
     }
     buildFeatures {
         buildConfig = true

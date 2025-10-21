@@ -33,7 +33,7 @@ data class CurrentPlan(
     @SerializedName("status") var status: Boolean? = null,
     @SerializedName("image") var image: String? = null,
     @SerializedName("data") var data: Double? = null,
-    @SerializedName("minutes") var minutes: Int? = null,
+    @SerializedName("minutes") var minutes: Float? = null,
     @SerializedName("duration") var duration: Int? = null,
     @SerializedName("data_used") var dataUsed: Int? = null,
     @SerializedName("minutes_used") var minutesUsed: Int? = null,
@@ -46,7 +46,7 @@ data class CurrentPlanDetails(
     @SerializedName("name") var name: String? = null,
     @SerializedName("current_plan") var currentPlan: CurrentPlan? = null,
     @SerializedName("data_used") var dataUsed: Double? = null,
-    @SerializedName("minutes_used") var minutesUsed: Int? = null,
+    @SerializedName("minutes_used") var minutesUsed: Float? = null,
 
     )
 
@@ -75,7 +75,9 @@ data class Events(
     @SerializedName("location") var location: String? = null,
     @SerializedName("guests") var guests: ArrayList<String> = arrayListOf(),
     @SerializedName("date") var date: String? = null,
+    @SerializedName("dateString") var dateString: String? = null,
     @SerializedName("image") var image: String? = null,
+    @SerializedName("thumbnail") var thumbnail: String? = null,
     @SerializedName("type") var type: String? = null,
 
     )

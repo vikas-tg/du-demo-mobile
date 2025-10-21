@@ -65,20 +65,33 @@ fun UsageSummaryUI(currentPlan: CurrentPlanDetails) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     // Data Card
+                    val bal = (currentPlan.currentPlan?.data ?: 1.0) - (currentPlan.dataUsed ?: 1.0)
+                    val finalBal = "%.1f".format(bal)
+
+                    val dataBal = ((currentPlan.dataUsed ?: 0.0) / (currentPlan.currentPlan?.data
+                        ?: 1.0)) * 1
+                    val voiceBal =
+                        ((currentPlan.minutesUsed ?: 0.0f) / (currentPlan.currentPlan?.minutes
+                            ?: 1.0f)) * 1
+
 
                     UsageCard(
                         title = "Data",
-                        used = "${currentPlan.dataUsed ?: 1} GB",
+                        used = "${finalBal} GB",
                         total = "${currentPlan.currentPlan?.data ?: 1} GB",
-                        Modifier.weight(1f)
+                        Modifier.weight(1f),
+                        dataBal,
+                        voiceBal
                     )
 
                     // Voice Card
                     UsageCard(
                         title = "Voice",
-                        used = "${currentPlan.minutesUsed ?: 10} min",
+                        used = "${((currentPlan.currentPlan?.minutes ?: 100f) - (currentPlan.minutesUsed ?: 100f))} min",
                         total = "${currentPlan.currentPlan?.minutes ?: 100} min",
-                        Modifier.weight(1f)
+                        Modifier.weight(1f),
+                        dataBal,
+                        voiceBal
                     )
 
                 }
@@ -108,10 +121,18 @@ fun UsageSummaryUI(currentPlan: CurrentPlanDetails) {
 }
 
 @Composable
-fun UsageCard(title: String, used: String, total: String, modifier: Modifier) {
+fun UsageCard(
+    title: String,
+    used: String,
+    total: String,
+    modifier: Modifier,
+    dataVal: Double,
+    voiceData: Float,
+) {
     val gradientBrush = Brush.horizontalGradient(
         colors = listOf(Color(0xFFFFBDFB), Color(0xFFC850C0))
     )
+
     Card(
         modifier = modifier.height(160.dp),
         shape = RoundedCornerShape(10.dp),
@@ -166,7 +187,7 @@ fun UsageCard(title: String, used: String, total: String, modifier: Modifier) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth(
-                            (if (title == "Data") 0.1091f else 0.1904f)
+                            (if (title == "Data") dataVal.toFloat() else voiceData.toFloat())
                         )
                         .fillMaxHeight()
                         .background(gradientBrush, shape = CircleShape)
