@@ -6,7 +6,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.GsonBuilder
-import com.tgdemo.R
 import com.tgdemo.helper.RenderElement
 import com.tgdemo.helper.UIElement
 import com.tgdemo.helper.UIElementDeserializer
@@ -29,8 +28,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import java.io.IOException
-import java.io.InputStreamReader
 import javax.inject.Inject
 
 @HiltViewModel
@@ -50,15 +47,10 @@ class DynamicUIViewModel @Inject constructor(
 
 
     private val _scrollToBottomEvent = MutableSharedFlow<Unit>()
-    val scrollToBottomEvent: SharedFlow<Unit> = _scrollToBottomEvent
 
     private val _html = MutableStateFlow<String>("")
     val html = _html.asStateFlow()
 
-    private val _currentPlanDetails = mutableStateOf<CurrentPlanDetails?>(null)
-    val currentPlanDetails = _currentPlanDetails
-
-    var index = -1
 
     var prompt = ""
 
@@ -68,11 +60,6 @@ class DynamicUIViewModel @Inject constructor(
     private val gson = GsonBuilder().registerTypeAdapter(
         UIElement::class.java, UIElementDeserializer()
     ).registerTypeAdapterFactory(IgnoreFailureTypeAdapterFactory()).create()
-
-    init {
-//        loadDynamicUI(prompt)
-//        getSessionId()
-    }
 
     fun handleSubmit() {
         println("Form submitted!")
@@ -103,22 +90,10 @@ class DynamicUIViewModel @Inject constructor(
                 _isLoading.value = true
                 val res = apiRepository.generateUI(hashmap)
                 _isLoading.value = false
-//                if (res.isSuccessful) {
-//                    val jsonResponse = res.body()?.string()
-
-//                val jsonResponse = loadJsonFromRaw()
-
 
                 if (res.isSuccessful && res.body() != null) {
-//                        val jsonObject = JSONObject(jsonResponse)
-//                        val uiJson = jsonObject.getJSONObject("ui").toString()
                     val jsonResponse = res.body()?.string() ?: "{}"
-//                    Log.e("TAG", "loadDynamicUI:res  ${uiJson}\n\nUI:: ")
                     val uiStructure = gson.fromJson(jsonResponse, UIElement::class.java)
-
-//                        Log.e("TAG", "loadDynamicUI:res  ${jsonResponse.toString()}\n\nUI:: ")
-//                        Log.e("TAG", "loadDynamicUI:res  ${Gson().toJson(jsonResponse)}\n\nUI:: ")
-                    logLongString("UI:: ", "${uiStructure}")
                     _isLoading.value = false
                     _uiStructure.value = uiStructure
 
@@ -163,10 +138,16 @@ class DynamicUIViewModel @Inject constructor(
                             )
                         }
                     }
+                    if (((res.body()?.message?.length ?: 0) >= 10))
+                        composableList.value = composableList.value + {
+                            ReplyMessageUI(
+                                res.body()?.message
+                                    ?: "I didn't quite get that. Are you asking about events, usage, plans, your current plan, recommended plans, or top hot spots? Please clarify."
+                            )
+                        }
 
                     if (res.body()?.results?.currentPlan?.Id != null) {
                         composableList.value = composableList.value + {
-//                            CurrentPlanUI(currentPlanDetails.value!!)
                             CurrentPlanUI(res.body()?.results?.currentPlan!!)
                         }
                     }
@@ -215,21 +196,6 @@ class DynamicUIViewModel @Inject constructor(
             } finally {
                 _isLoading.value = false
             }
-        }
-    }
-
-
-    fun loadJsonFromRaw(): String? {
-        try {
-            val inputStream = applicationContext.resources.openRawResource(R.raw.billing)
-            val reader = InputStreamReader(inputStream, Charsets.UTF_8)
-            val json = reader.readText()
-            reader.close()
-            inputStream.close()
-            return json
-        } catch (ex: IOException) {
-            ex.printStackTrace()
-            return null
         }
     }
 }

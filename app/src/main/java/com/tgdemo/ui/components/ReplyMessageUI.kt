@@ -18,6 +18,11 @@ import androidx.compose.ui.unit.sp
 import com.tgdemo.ui.theme.uxum
 
 
+/**
+ * Composable function that displays a reply message bubble.
+ *
+ * @param text The text content of the reply message.
+ */
 @Composable
 fun ReplyMessageUI(text: String) {
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {

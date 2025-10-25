@@ -47,6 +47,13 @@ import com.tgdemo.ui.AnimatedItem
 import com.tgdemo.ui.theme.uxum
 import kotlinx.coroutines.delay
 
+/**
+ * A composable that displays the user's current plan in an expandable card.
+ * The UI consists of a title "Your Plan" and a card that shows the plan name.
+ * The card can be tapped to expand and show the plan's description.
+ *
+ * @param currentPlanDetails The data object containing details about the current plan.
+ */
 @Composable
 fun CurrentPlanUI(currentPlanDetails: CurrentPlanDetails) {
     var expanded by remember { mutableStateOf(false) }
@@ -135,6 +142,19 @@ fun CurrentPlanUI(currentPlanDetails: CurrentPlanDetails) {
 }
 
 
+/**
+ * A composable that arranges its children in a column and animates their appearance.
+ * Each child fades and slides in sequentially, with a customizable delay between them.
+ *
+ * This composable uses a `CompositionLocalProvider` trick to intercept its children
+ * from the `content` lambda. It first lays them out in a hidden `Column` to collect them,
+ * then iterates through the collected children in a visible `Column`, applying animations
+ * to each one.
+ *
+ * @param modifier The modifier to be applied to the `AnimatedColumn`.
+ * @param delayBetweenItems The delay in milliseconds between the start of each child's animation.
+ * @param content The composable content to be animated. Children should be direct descendants.
+ */
 @Composable
 fun AnimatedColumn(
     modifier: Modifier = Modifier,
@@ -168,11 +188,24 @@ fun AnimatedColumn(
     }
 }
 
-// helper LocalProvider for capturing content
+/**
+ * A `CompositionLocal` used by `AnimatedColumn` to capture its children composables.
+ * This is a pattern to intercept children from a content slot. The `AnimatedColumn` provides
+ * a lambda that adds the child to a list.
+ */
 private val LocalAnimatedItemCollector =
     compositionLocalOf<(@Composable () -> Unit) -> Unit> { error("No collector!") }
 
 
+/**
+ * A composable that wraps its content in an `AnimatedVisibility` to create a slide-in and
+ * fade-in effect.
+ *
+ * @param visible A boolean that controls the visibility of the content. The enter animation runs when it becomes true.
+ * @param modifier The modifier to be applied to the `AnimatedVisibility` container.
+ * @param enterDelayMs An optional delay in milliseconds before the enter animation starts.
+ * @param content The composable content to be animated.
+ */
 @Composable
 fun SlideFadeItem(
     visible: Boolean,
@@ -197,6 +230,11 @@ fun SlideFadeItem(
 }
 
 
-// helper to apply delay to an EnterTransition
+/**
+ * An extension function on `EnterTransition` to add a delay to the start of the transition.
+ * It works by combining the existing transition with a `fadeIn` that has a duration of 0
+ * but a specified `delayMillis`.
+ * @param delayMs The delay in milliseconds.
+ */
 private fun EnterTransition.delay(delayMs: Int): EnterTransition =
     this + fadeIn(animationSpec = tween(0, delayMillis = delayMs))

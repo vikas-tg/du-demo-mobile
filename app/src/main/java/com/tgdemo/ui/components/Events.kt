@@ -62,6 +62,12 @@ import com.tgdemo.ui.theme.clashDisplay
 import com.tgdemo.ui.theme.uxum
 import kotlin.math.absoluteValue
 
+/**
+ * A composable that displays the main screen for events.
+ * It includes a title and a horizontal pager of event cards.
+ *
+ * @param events The list of [Events] to be displayed.
+ */
 @Composable
 fun EventScreenUI(events: ArrayList<Events>) {
     Column(
@@ -85,6 +91,12 @@ fun EventScreenUI(events: ArrayList<Events>) {
 }
 
 
+/**
+ * A composable that displays a horizontal pager of events.
+ * It uses a [HorizontalPager] to show event cards with a parallax and scale effect.
+ * It also manages an [ExoPlayer] instance to play videos for the currently focused event.
+ * @param events The list of [Events] to be displayed in the pager.
+ */
 @Composable
 fun EventUI(events: List<Events>) {
 

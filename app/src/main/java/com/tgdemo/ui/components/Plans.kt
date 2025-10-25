@@ -36,13 +36,13 @@ import com.tgdemo.ui.theme.pink
 import com.tgdemo.ui.theme.uxum
 import com.tgdemo.ui.theme.yellow
 
-//@Preview(
-//    showBackground = true,
-//    name = "Plans List Preview",
-//    widthDp = 360,
-//    heightDp = 640,
-//    backgroundColor = 0xff0000
-//)
+/**
+ * A composable function that displays a horizontal list of plans.
+ *
+ * @param planList The list of [Plan] objects to display.
+ * @param title The title for the list section.
+ * @param modifier The modifier to be applied to the component.
+ */
 @Composable
 fun PlansListUI(planList: ArrayList<Plan>, title: String, modifier: Modifier = Modifier) {
 
@@ -77,6 +77,11 @@ fun PlansListUI(planList: ArrayList<Plan>, title: String, modifier: Modifier = M
 
 }
 
+/**
+ * A composable function that displays a single plan item card.
+ *
+ * @param plan The [Plan] object to display.
+ */
 @Composable
 fun PlanItem(plan: Plan) {
     AnimatedColumn(

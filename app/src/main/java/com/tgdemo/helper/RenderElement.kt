@@ -631,24 +631,36 @@ fun RenderElement(
                 }
             }
 
-            ColumnChart(
-                indicatorProperties = HorizontalIndicatorProperties(enabled = false),
-                labelHelperProperties = LabelHelperProperties(enabled = false),
-                labelProperties = LabelProperties(
-                    enabled = true,
-                    textStyle = TextStyle(color = Color.White, fontFamily = uxum),
-                    rotation = LabelProperties.Rotation(degree = 0f)
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(260.dp)
-                    .padding(horizontal = 22.dp),
-                dividerProperties = DividerProperties(enabled = false),
-                maxValue = element.maxValue ?: 700.0,
-                data = bars,
-                barProperties = barProps,
-                animationSpec = animSpec
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                if (bars.isEmpty()) {
+                    Text(
+                        "No Data Available",
+                        fontSize = 14.sp,
+                        fontFamily = uxum,
+                        color = Color.White,
+                        modifier = Modifier.padding(12.dp)
+                    )
+                } else {
+                    ColumnChart(
+                        indicatorProperties = HorizontalIndicatorProperties(enabled = false),
+                        labelHelperProperties = LabelHelperProperties(enabled = false),
+                        labelProperties = LabelProperties(
+                            enabled = true,
+                            textStyle = TextStyle(color = Color.White, fontFamily = uxum),
+                            rotation = LabelProperties.Rotation(degree = 0f)
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(260.dp)
+                            .padding(horizontal = 22.dp),
+                        dividerProperties = DividerProperties(enabled = false),
+                        maxValue = element.maxValue ?: 700.0,
+                        data = bars,
+                        barProperties = barProps,
+                        animationSpec = animSpec
+                    )
+                }
+            }
         }
 
 

@@ -11,11 +11,13 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,10 +28,9 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,20 +47,21 @@ import androidx.compose.ui.draw.paint
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.spr.jetpack_loading.components.indicators.BallClipRotateMultipleIndicator
 import com.tgdemo.R
-import com.tgdemo.ui.components.BillingDashboardUI
 import com.tgdemo.ui.theme.TGDemoTheme
 import com.tgdemo.ui.theme.blue
 import com.tgdemo.ui.theme.pink
-import com.tgdemo.ui.theme.themeColor
 import com.tgdemo.ui.theme.uxum
 import com.tgdemo.ui.theme.yellow
 import com.tgdemo.viewmodel.DynamicUIViewModel
@@ -68,6 +70,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
+/**
+ * The main activity for the TGDemo application.
+ * This activity sets up the Compose content and enables edge-to-edge display.
+ */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -82,22 +88,14 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!", modifier = modifier
-    )
-}
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    TGDemoTheme {
-        Greeting("Android")
-    }
-}
-
-
+/**
+ * The main composable for the application's UI.
+ * It displays a chat-like interface with a dynamic list of composables, a loading indicator, and an input box.
+ *
+ * @param innerPadding Padding values provided by the Scaffold to avoid system bars.
+ * @param viewModel The [DynamicUIViewModel] instance used to manage UI state and data.
+ */
 @Composable
 fun AppUI(innerPadding: PaddingValues, viewModel: DynamicUIViewModel = hiltViewModel()) {
 
@@ -110,7 +108,6 @@ fun AppUI(innerPadding: PaddingValues, viewModel: DynamicUIViewModel = hiltViewM
 
     val scope = rememberCoroutineScope()
 
-    println("AppUI: ")
 
     LaunchedEffect(uiState) {
         if (!uiState) {
@@ -153,27 +150,12 @@ fun AppUI(innerPadding: PaddingValues, viewModel: DynamicUIViewModel = hiltViewM
             }
             Column(
                 modifier = Modifier
-                    .weight(11f)
+                    .weight(10f)
                     .verticalScroll(scrollState)
                     .imePadding(),
                 verticalArrangement = Arrangement.Top,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-//                if (uiState) {
-//                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-//                        CircularProgressIndicator()
-//                    }
-//                } else {
-//                    println("AppUI: render")
-//                    RenderElement(uiStructure, onAction = {
-//                        when (it) {
-//                            "onSubmit" -> viewModel.handleSubmit()
-//                        }
-//                    }, inputValues = mutableMapOf())
-//                }
-
-
-
                 viewModel.composableList.value.forEach { composable ->
                     composable()
                     Spacer(modifier = Modifier.height(10.dp))
@@ -194,7 +176,6 @@ fun AppUI(innerPadding: PaddingValues, viewModel: DynamicUIViewModel = hiltViewM
                             .fillMaxWidth(),
                         contentAlignment = Alignment.Center
                     ) {
-//                        CircularProgressIndicator()
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.Center
@@ -230,9 +211,14 @@ fun AppUI(innerPadding: PaddingValues, viewModel: DynamicUIViewModel = hiltViewM
     }
 }
 
+/**
+ * A composable that provides a text input field with an animated border and a send button.
+ *
+ * @param modifier Modifier for this composable.
+ * @param viewModel The [DynamicUIViewModel] to interact with when the send button is clicked.
+ */
 @Composable
 fun InputBox(modifier: Modifier, viewModel: DynamicUIViewModel) {
-//    Log.e("TAG", "InputBox: ")
     val keyboardController = LocalSoftwareKeyboardController.current
     var text by remember { mutableStateOf("") } // State to hold the text value}
 
@@ -240,81 +226,67 @@ fun InputBox(modifier: Modifier, viewModel: DynamicUIViewModel) {
     val infiniteTransition = rememberInfiniteTransition(label = "border")
 
     val scope = rememberCoroutineScope()
-    // Animate the gradient’s offset to create movement
     val animatedOffset = infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1000f,
-        animationSpec = infiniteRepeatable(
+        initialValue = 0f, targetValue = 1000f, animationSpec = infiniteRepeatable(
             animation = tween(durationMillis = 4000, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse
-        ),
-        label = "offset"
+        ), label = "offset"
     )
 
-    // Create the moving gradient
     val animatedBrush = Brush.linearGradient(
         colors = listOf(
-            blue,
-            pink,
-            yellow
-        ),
-        start = Offset(animatedOffset.value, 0f),
-        end = Offset(animatedOffset.value + 300f, 300f)
+            blue, pink, yellow
+        ), start = Offset(animatedOffset.value, 0f), end = Offset(animatedOffset.value + 300f, 300f)
     )
 
     Box(
         modifier = modifier.border(
-            width = 2.dp,
-            brush = animatedBrush,
-            shape = RoundedCornerShape(16.dp)
+            width = 2.dp, brush = animatedBrush, shape = RoundedCornerShape(16.dp)
         )
     ) {
-        OutlinedTextField(
-            value = text, // The current text value
-            onValueChange = { newText ->
-                text = newText // Update the state when text changes
-            },
 
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Color.White.copy(alpha = 0.20f),
-                errorContainerColor = themeColor.copy(alpha = 0.20f),
-                disabledContainerColor = themeColor.copy(alpha = 0.20f),
-                unfocusedContainerColor = themeColor.copy(alpha = 0.20f),
-                focusedBorderColor = Color.Transparent,
-                focusedTextColor = Color.White,
-                unfocusedTextColor = themeColor,
-                //                    focusedTextColor = Color.White,
-                unfocusedBorderColor = Color.Transparent // Border color when unfocused
-            ),
-            placeholder = {
-                Text(
-                    "Write here...", color = Color.White.copy(alpha = 0.2f)
-                )
-            }, // Optional label
-
-            trailingIcon = {
-                IconButton(onClick = {
-                    viewModel.prompt = text.trim()
-                    scope.launch {
-                        keyboardController?.hide()
-                        if (text.isNotEmpty()) {
-                            text = ""
-//                                    viewModel.getGeneratedUI()
-                            viewModel.getUserIntent()
-
-                        }
-                    }
-                }) {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_send),
-                        contentDescription = "Send text"
-                    )
-                }
-            },
+        BasicTextField(
+            value = text,
+            onValueChange = { text = it },
+            textStyle = TextStyle(color = Color.White, fontSize = 14.sp),
+            cursorBrush = SolidColor(Color.White),
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(2.dp),
-            shape = RoundedCornerShape(16.dp)
-        )
+                .background(Color.White.copy(alpha = 0.2f), RoundedCornerShape(16.dp))
+                .padding(horizontal = 0.dp, vertical = 0.dp), // no internal padding
+            decorationBox = { innerTextField ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                ) {
+                    Box(Modifier.weight(1f)) {
+                        if (text.isEmpty()) {
+                            Text(
+                                "Write here...",
+                                color = Color.White.copy(alpha = 0.2f),
+                                fontSize = 12.sp
+                            )
+                        }
+                        innerTextField()
+                    }
+                    IconButton(onClick = {
+                        viewModel.prompt = text.trim()
+                        scope.launch {
+                            keyboardController?.hide()
+                            if (text.isNotEmpty()) {
+                                text = ""
+                                viewModel.getUserIntent()
+                            }
+                        }
+                    }) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_send),
+                            contentDescription = "Send text"
+                        )
+                    }
+                }
+            })
     }
 }
