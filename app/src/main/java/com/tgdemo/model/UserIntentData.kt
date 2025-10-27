@@ -1,15 +1,21 @@
 package com.tgdemo.model
 
 import com.google.gson.annotations.SerializedName
-
-
+/**
+ * Represents the top-level response from the API, containing user intent and associated data.
+ * This class encapsulates the overall success or failure of the request and the results payload.
+ *
+ * @property error Indicates if an error occurred during the API request. `true` if there was an error, `false` otherwise.
+ * @property errorCode An optional integer code representing the type of error, if one occurred.
+ * @property message An optional descriptive message, usually providing details about an error.
+ * @property results The main payload of the response, containing the processed data based on user intent.
+ */
 data class UserIntentAndData(
 
     @SerializedName("error") var error: Boolean? = null,
     @SerializedName("error_code") var errorCode: Int? = null,
     @SerializedName("message") var message: String? = null,
     @SerializedName("results") var results: Results? = Results(),
-
     )
 
 
@@ -19,9 +25,22 @@ data class Usage(
     @SerializedName("used") var used: Double? = null,
     @SerializedName("icon") var icon: String? = null,
 
-    )
+)
 
-
+/**
+ * Represents the details of a user's current subscribed plan.
+ *
+ * @property Id The unique identifier for the plan.
+ * @property name The name of the plan (e.g., "Premium Plan").
+ * @property description A short description of the plan's offerings.
+ * @property features A list of features included in the plan.
+ * @property price The monthly price of the plan.
+ * @property data The total data allowance in GB.
+ * @property minutes The total talk time minutes allowance.
+ * @property duration The duration of the plan in days.
+ * @property dataUsed The amount of data used in MB.
+ * @property minutesUsed The number of minutes used.
+ */
 data class CurrentPlan(
 
     @SerializedName("_id") var Id: String? = null,
@@ -39,7 +58,15 @@ data class CurrentPlan(
     @SerializedName("minutes_used") var minutesUsed: Int? = null,
 )
 
-
+/**
+ * A wrapper class that provides high-level details about the user's current plan and usage.
+ *
+ * @property Id The unique identifier.
+ * @property name The name associated with this plan detail view.
+ * @property currentPlan An object containing the comprehensive details of the subscribed plan.
+ * @property dataUsed The total data used by the user, in GB.
+ * @property minutesUsed The total minutes used by the user.
+ */
 data class CurrentPlanDetails(
 
     @SerializedName("_id") var Id: String? = null,
@@ -49,6 +76,8 @@ data class CurrentPlanDetails(
     @SerializedName("minutes_used") var minutesUsed: Float? = null,
 
     )
+
+
 
 
 data class Results(

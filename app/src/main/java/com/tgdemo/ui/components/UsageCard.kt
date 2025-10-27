@@ -35,6 +35,13 @@ import com.tgdemo.model.CurrentPlanDetails
 import com.tgdemo.ui.AnimatedItem
 import com.tgdemo.ui.theme.uxum
 
+
+/**
+ * A composable that displays the usage summary for the current plan.
+ * It shows two cards: one for data usage and one for voice usage.
+ *
+ * @param currentPlan The details of the current plan, including usage data.
+ */
 @Composable
 fun UsageSummaryUI(currentPlan: CurrentPlanDetails) {
     AnimatedItem(0) {

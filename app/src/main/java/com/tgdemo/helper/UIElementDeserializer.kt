@@ -28,6 +28,15 @@ import com.tgdemo.model.ChartAnimation
 import java.lang.reflect.Type
 
 
+/**
+ * A custom [JsonDeserializer] for parsing a JSON representation into a tree of [UIElement] objects.
+ *
+ * This deserializer recursively parses a JSON structure, identifying UI components by a "type" field
+ * and constructing the corresponding [UIElement] subclasses. It handles various components like
+ * layouts (Column, Row), basic elements (Text, Button), and complex widgets (ColumnChart, HorizontalPager).
+ *
+ * It also includes helper functions to safely extract optional primitive values from a [JsonObject].
+ */
 class UIElementDeserializer : JsonDeserializer<UIElement> {
 
 
@@ -160,7 +169,6 @@ class UIElementDeserializer : JsonDeserializer<UIElement> {
                                     BarValue(
                                         label = vObj.optString("label") ?: "",
                                         value = vObj.optDouble("value") ?: 0.0,
-                                        colorGradient = if (grad.isNotEmpty()) grad else null,
                                         solidColor = vObj.optString("color")
                                             ?: vObj.optString("solidColor")
                                     )

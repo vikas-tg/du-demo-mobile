@@ -18,6 +18,12 @@ import androidx.compose.ui.unit.sp
 import com.tgdemo.ui.theme.uxum
 
 
+/**
+ * A composable that displays a message sent by the user.
+ * The message is aligned to the end of the screen, styled to look like a chat bubble.
+ *
+ * @param text The string content of the message to be displayed.
+ */
 @Composable
 fun UserMessageUI(text: String) {
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {

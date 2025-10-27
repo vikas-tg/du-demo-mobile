@@ -37,6 +37,13 @@ import com.tgdemo.model.Usage
 import com.tgdemo.ui.AnimatedItem
 import com.tgdemo.ui.theme.uxum
 
+/**
+ * A composable that displays a card with a summary of the current plan and a detailed list of usages.
+ *
+ * @param usageList A list of [Usage] objects, each representing a specific type of usage (e.g., data, calls).
+ * @param currentPlan An optional [CurrentPlanDetails] object containing information about the user's current plan.
+ * @param modifier The modifier to be applied to the component.
+ */
 @Composable
 fun UsageCard(
     usageList: List<Usage>,
@@ -83,6 +90,13 @@ fun UsageCard(
 }
 
 
+/**
+ * A composable that displays a single usage item (e.g., Data, Calls) with a progress bar.
+ * It shows the amount used against the total available amount.
+ *
+ * @param usage The [Usage] object containing details about the specific usage type.
+ * @param total The total amount available for this usage type (e.g., total data in GB).
+ */
 @Composable
 fun UsageCard(
     usage: Usage,

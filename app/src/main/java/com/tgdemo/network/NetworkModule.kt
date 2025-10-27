@@ -17,14 +17,23 @@ import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.converter.scalars.ScalarsConverterFactory
 
 
+/**
+ * Dagger Hilt module for providing network-related dependencies.
+ */
 @Module
 @InstallIn(SingletonComponent::class)
 object NetworkModule {
 
+    /**
+     * Provides a configured [Retrofit] instance.
+     *
+     * This setup includes:
+     * - An [OkHttpClient] with a body-level logging interceptor.
+     * - Timeouts for connect, read, and write operations set to 2 minutes.
+     * - Converters for scalars and lenient Gson.
+     */
     @Provides
     fun provideRetrofit(): Retrofit {
-        val json = Json { ignoreUnknownKeys = true }
-        val contentType = "application/json".toMediaType()
         val logging = HttpLoggingInterceptor()
         logging.setLevel(HttpLoggingInterceptor.Level.BODY)
 
@@ -49,6 +58,11 @@ object NetworkModule {
             .build()
     }
 
+    /**
+     * Provides an implementation of the [DynamicUIApi] interface.
+     * @param retrofit The [Retrofit] instance to use for creating the API service.
+     * @return An instance of [DynamicUIApi].
+     */
     @Provides
     fun provideDynamicUIApi(retrofit: Retrofit): DynamicUIApi =
         retrofit.create(DynamicUIApi::class.java)
